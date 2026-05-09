@@ -1,6 +1,20 @@
 const fastify = require('fastify')();
 const puppeteer = require('puppeteer');
 const port = process.env.APP_PORT || 8004;
+const apiToken = process.env.API_TOKEN;
+
+if (!apiToken) {
+  console.warn('⚠️  API_TOKEN no definido — el servidor está abierto. Solo úsalo así en desarrollo local.');
+}
+
+fastify.addHook('onRequest', async (request, reply) => {
+  if (request.method === 'GET' && (request.url === '/' || request.url.startsWith('/?'))) return;
+  if (!apiToken) return;
+  const sent = request.headers['x-api-token'];
+  if (sent !== apiToken) {
+    reply.code(401).send({ status: false, message: 'Unauthorized' });
+  }
+});
 
 fastify.get('/', () => {
   return { message: 'RPA Yafacture' };
