@@ -16,6 +16,9 @@ module.exports = async (args) => {
   const password = to.string(args?.password);
   const base64Cer = to.string(args?.base64Cer);
   const base64Key = to.string(args?.base64Key);
+  const fileName = new Date().toISOString().replace(/[:.-]/g, '');
+  const filePathCer = `./${fileName}.cer`;
+  const filePathKey = `./${fileName}.key`;
 
   if (password !== '') {
     if (rfc !== '') {
@@ -26,14 +29,7 @@ module.exports = async (args) => {
       console.log('Acceder a login con archivos cer, key y contraseña...');
       loginMethod = 'efirma';
 
-      const fileName = new Date().toISOString().replace(/[:.-]/g, '');
-
-      // Upload CER
-      const filePathCer = `./${fileName}.cer`;
       const isSavedCer = await saveBase64File(base64Cer, filePathCer);
-
-      // Upload KEY
-      const filePathKey = `./${fileName}.key`;
       const isSavedKey = await saveBase64File(base64Key, filePathKey);
       validData = isSavedCer && isSavedKey;
     }
