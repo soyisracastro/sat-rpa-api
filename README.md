@@ -21,6 +21,29 @@
 docker run --restart unless-stopped -dp 8004:8004 --name yafacture-sat-rpa-api blakegt/yafacture-sat-rpa-api:latest
 ```
 
+### 🔐 Auth con `API_TOKEN`
+
+Para producción, define la variable de entorno `API_TOKEN`. Cuando está
+presente, el servidor exige el header `X-API-Token` en cada request a los
+endpoints protegidos (`/constancia-situacion-fiscal`, `/opinion-cumplimiento`).
+El endpoint `GET /` queda público para healthchecks.
+
+```bash
+docker run --restart unless-stopped -dp 8004:8004 \
+  -e API_TOKEN="$(openssl rand -hex 32)" \
+  --name sat-rpa-api blakegt/yafacture-sat-rpa-api:latest
+```
+
+```bash
+curl -X POST http://VPS:8004/constancia-situacion-fiscal \
+  -H "Content-Type: application/json" \
+  -H "X-API-Token: tu-token-secreto" \
+  -d '{...}'
+```
+
+Si `API_TOKEN` no está definido, el servidor arranca sin autenticación
+(útil sólo en desarrollo local) y emite un warning.
+
 <br/>
 
 ## 👨🏻‍💻 Modo desarrollador
